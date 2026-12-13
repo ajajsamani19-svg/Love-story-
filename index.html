@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#211322">
+<title>Dear — Ek Adhoori Mohabbat | Asim</title>
+<style>
+:root{--ink:#fff8fb;--muted:#f3d9e5;--gold:#f6c7d7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(circle at 20% 10%,#63354f 0,transparent 35%),radial-gradient(circle at 85% 85%,#422d57 0,transparent 35%),#160f20;display:flex;flex-direction:column;align-items:center}
+header{text-align:center;padding:22px 14px 8px}
+header .eyebrow{letter-spacing:.24em;font:10px Arial,sans-serif;color:#e9b9cc}
+header h1{font-size:clamp(22px,5vw,34px);font-weight:normal;margin:8px 0 4px}
+header p{font:12px Arial,sans-serif;color:#e7cbd6;margin:0}
+.stage{width:min(94vw,900px);height:min(68vh,590px);min-height:390px;display:flex;align-items:center;justify-content:center;perspective:1800px;margin:12px auto 8px;position:relative}
+.book{position:relative;width:min(88vw,760px);height:min(62vh,520px);min-height:360px;transform-style:preserve-3d;filter:drop-shadow(0 22px 28px #0009)}
+.page{position:absolute;inset:0 0 0 50%;width:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.2,.72,.18,1);cursor:pointer}
+.page.left{left:0;transform-origin:right center}
+.page .face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;border:1px solid #ffffff35;padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,var(--a),var(--b));}
+.page .front{border-radius:0 12px 12px 0;box-shadow:inset 12px 0 20px #0002}
+.page.left .front{border-radius:12px 0 0 12px}
+.page .back{transform:rotateY(180deg);border-radius:12px 0 0 12px;background:linear-gradient(145deg,var(--b),var(--a));}
+.page.flipped{transform:rotateY(-180deg)}
+.page.left.flipped{transform:rotateY(180deg)}
+.page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 90% 10%,#fff3,transparent 35%),radial-gradient(circle at 10% 90%,#0002,transparent 40%)}
+.page h2{font-size:clamp(17px,2.5vw,27px);line-height:1.18;text-align:center;font-weight:normal;margin:0 0 18px;color:#fff8fb;text-shadow:0 2px 8px #0004}
+.page p{font-size:clamp(11px,1.45vw,15px);line-height:1.7;color:#fff4f8;margin:0 0 12px;white-space:pre-line}
+.page .poem{margin-top:12px;text-align:center;color:#ffe1eb;font-style:italic;font-size:clamp(12px,1.55vw,16px);line-height:1.65}
+.page .number{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:10px Arial,sans-serif;color:#f9dce6;letter-spacing:.1em}
+.cover{align-items:center;text-align:center}
+.cover .heart{font-size:48px;color:#ffd4e3;margin-bottom:12px;text-shadow:0 0 25px #ffafca}
+.cover h2{font-size:clamp(25px,5vw,48px);letter-spacing:.04em;margin-bottom:12px}
+.cover p{font:12px Arial,sans-serif;letter-spacing:.12em}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 12px 24px}
+button{border:1px solid #f2c6d7;background:#f4d4e0;color:#301d2b;border-radius:999px;padding:11px 20px;font:600 13px Arial,sans-serif;cursor:pointer;box-shadow:0 5px 18px #0003}
+button:disabled{opacity:.35;cursor:not-allowed}
+.counter{font:12px Arial,sans-serif;color:#f3dce5;min-width:90px;text-align:center}
+.hint{font:11px Arial,sans-serif;color:#d9b9c8;text-align:center;padding:0 15px 24px}
+@media(max-width:600px){
+ .stage{height:60vh;min-height:370px}
+ .book{width:94vw;height:55vh;min-height:340px}
+ .page .face{padding:14px 12px}
+ .page p{font-size:11px;line-height:1.55}
+ .page h2{font-size:17px;margin-bottom:12px}
+ .page .poem{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">A STORY WRITTEN FROM THE HEART</div>
+ <h1>Dear — Ek Adhoori Mohabbat</h1>
+ <p>A love story by Asim</p>
+</header>
+<main class="stage">
+ <div class="book" id="book" aria-label="Interactive 3D flipbook"></div>
+</main>
+<div class="controls">
+ <button id="prev" type="button">← Previous</button>
+ <span class="counter" id="counter">Cover • 1 / 20</span>
+ <button id="next" type="button">Next →</button>
+</div>
+<div class="hint">Tap a page or use the buttons to turn pages · Best viewed in portrait or landscape</div>
+<script>
+const pages = [
+["Dear — Meri Adhoori Kahani","Kuch kahaniyan kitaabon mein poori hoti hain, aur kuch dil mein reh jaati hain. Yeh kahani unhi mein se ek hai. Iska pehla panna tumse shuru hota hai, aur har agla panna tumhari yaadon se likha gaya hai.\n\nAsim ki zindagi mein bahut log aaye, lekin ek naam aisa tha jo waqt ke saath bhi dil se kabhi nahi gaya — Dear.","“Tum meri kahani ka woh hissa ho,\njise main mitaana bhi chahoon,\nto yaadein ijazat nahi deti.”"],
+["Jab Pehli Baar Mile The","Yaad hai woh din, jab sab kuch itna seedha aur khoobsurat lagta tha? Na kal ki fikr, na dooriyon ka darr. Bas chhoti-chhoti baatein, be wajah muskurana, aur har notification par dil ka dhadakna.\n\nShayad tab humein andaza bhi nahi tha ki ek mulaqat itni gehri yaad ban jayegi.","“Pehli mulaqat ka asar kuch aisa hua,\najnabi chehra bhi apna sa lagne laga.”"],
+["Gaon Ka Ladka, Shehar Ki Ladki","Asim gaon mein rehta tha, aur Dear shehar mein. Dono ki duniya alag thi, dincharya alag thi, lekin baaton ke beech ek apni si duniya ban gayi thi.\n\nFaasle tab bhi the, magar dil paas the. Kabhi-kabhi mohabbat ko ek hi jagah rehne ki zaroorat nahi hoti; bas ek doosre ko samajhne ki zaroorat hoti hai.","“Ek gaon ki mitti, ek shehar ki roshni,\ndono ke beech bas mohabbat ki dosti.”"],
+["Woh Khoobsurat Din","Woh lamhe aaj bhi yaad aate hain — hasi-mazaak, chhoti si narazgi, phir manana, aur bina kisi khaas wajah ke der tak baat karna. Kuch pal us waqt aam lagte hain, lekin baad mein wahi zindagi ke sabse khaas pal ban jaate hain.\n\nAsim ke liye woh din sirf guzra hua waqt nahi, dil ka ek mehfooz kona hain.","“Waqt guzar gaya, pal thehar gaye,\ntumhare saath ke din dil mein utar gaye.”"],
+["Dooriyan Badhne Lagi","Phir zindagi ne apna rukh badla. Dear apne shehar chali gayi. Shuru mein laga, doori sirf raaston ki hai; baatein toh pehle jaisi rahengi.\n\nLekin kabhi-kabhi raaste door hote-hote alfaaz bhi kam kar dete hain. Dono apni-apni duniya mein ulajhne lage, aur pehle jaisi roz ki baatein dheere-dheere kam hoti gayin.","“Faasla sirf shehron ka hota toh seh lete,\nkhamoshi dil tak aa gayi, toh kya kehte.”"],
+["Baatein Kam Hone Lagi","Pehle har chhoti baat batane ka mann karta tha. Phir jawab der se aane lage, baatein chhoti hone lagi, aur kabhi-kabhi poora din khamoshi mein guzar jaata.\n\nAsim samajhne ki koshish karta raha. Shayad Dear busy ho, shayad waqt badal raha ho. Usne har khamoshi ko ek wajah di, kyunki woh rishta khona nahi chahta tha.","“Teri khamoshi ko bhi wajah samajhta raha,\nmain toot kar bhi tujhe apna samajhta raha.”"],
+["Woh Ek Din…","Ek din Dear ne Asim ko block kar diya. Screen par ek chhota sa badlav tha, lekin Asim ke andar jaise bahut kuch ruk gaya.\n\nUske paas sawal the, kuch kehne ko baatein thi, aur shayad ek aakhri baar samajhne ki umeed bhi. Magar usne yeh bhi jaana ki kisi ki khamoshi aur faisle ka ehteram karna zaroori hai.","“Kuch jawaab kabhi milte nahi,\naur kuch sawaal umr bhar saath chalte hain.”"],
+["Aaj Bhi Yaad Aati Ho","Waqt aage badhta raha. Mausam badle, din badle, aas-paas ke log badle. Lekin kuch yaadein bina bulaye laut aati hain — kisi gaane mein, kisi raaste par, ya raat ki khamoshi mein.\n\nAsim maanta hai ki yaad aana aur kisi ko pareshan karna alag baatein hain. Woh tumhe yaad karta hai, par tumhari zindagi mein sukoon bhi chahta hai.","“Yaad tumhari aati hai, shor nahi karta,\ndil mein rakhta hoon, zor nahi karta.”"],
+["Tumhari Yaadein","Kabhi kisi purani baat par muskurahat aa jaati hai. Kabhi wahi yaad aankhon ko nam kar deti hai. Yaadon ka bhi ajeeb mizaj hai — woh poochh kar nahi aati, bas dil ke darwaze par dastak de deti hain.\n\nDear, tumhare saath guzre pal Asim ke liye ek khoobsurat hissa hain, chahe kahani aage kisi bhi mod par kyun na pahunchi ho.","“Tasveer dhundhli ho sakti hai,\npar kuch ehsaas kabhi dhundhle nahi hote.”"],
+["Main Aaj Bhi Wahi Hoon","Asim yeh nahi kehta ki duniya ruk gayi. Usne bhi waqt ke saath chalna seekha, apne kaam aur zimmedariyon ko samjha. Bas itna hai ki dil ke ek kone mein tumhari jagah ab bhi ek yaad ki tarah maujood hai.\n\nWoh apni zindagi jeena chahta hai, aur tumhari zindagi mein khushi ki dua bhi karta hai.","“Main badla hoon waqt ke saath zaroor,\npar kuch yaadon ka rang ab bhi wahi hai.”"],
+["Kuch Baatein Adhoori Reh Gayi","Kuch baatein kehni thi — ki tumhari ahmiyat kya thi, tumhare saath ke pal kitne khaas the, aur doori ke baad kitna kuch mehsoos hua. Shayad mauka nahi mila, shayad alfaaz nahi mile.\n\nAaj yeh kitaab unhi adhoore alfaazon ko ek narm jagah deti hai. Yeh shikayat nahi, bas dil ki sachchai hai.","“Jo keh na sake, woh likh diya aaj,\nshikayat nahi, bas ek ehsaas hai aaj.”"],
+["Tumhari Jagah Koi Nahi","Har insaan ki zindagi mein kuch log apni alag pehchaan chhod jaate hain. Unki jagah kisi aur se bharna zaroori bhi nahi hota. Asim ke liye tum unhi yaadon mein se ek ho.\n\nIska matlab yeh nahi ki tum par koi zimmedari hai. Tumhari apni marzi, apne sapne aur apni khushi sabse pehle hain.","“Kuch log badle nahi jaate,\nbas dil ke kisi panne par sambhale jaate hain.”"],
+["Meri Har Dua Mein","Kabhi-kabhi mohabbat ka sabse sachcha roop kisi ko paane ki zid nahi, balki uske liye achha chahna hota hai. Asim dil se chahta hai ki Dear jahan bhi ho, mehfooz rahe, khush rahe, aur apne sapne poore kare.\n\nAgar kabhi tumhe uski yaad aaye, toh bas itna yaad rakhna — kisi waqt tumhari muskurahat kisi ke din ki sabse achhi wajah hua karti thi.","“Teri raahon mein khushiyon ke phool khilein,\nmeri dua hai tere har khwab milein.”"],
+["Kaash Ek Baar Phir Baat Ho","Kabhi dil sochta hai, kaash ek baar bina kisi bojh ke baat ho. Na purani baaton ka hisaab, na kisi par koi ilzaam. Bas do insaan, jo kabhi ek doosre ke kareeb the, ek doosre ka haal poochh lein.\n\nLekin Asim jaanta hai ki baat tabhi khoobsurat hoti hai jab dono ka mann ho. Isliye yeh sirf ek khwahish hai, koi umeed ka dabaav nahi.","“Kaash ek baar haal poochh lo tum,\nmagar sirf tab, jab dil kahe tumhara.”"],
+["Agar Tum Laut Aao","Agar kabhi zindagi tumhe khud se, aur purani yaadon se milne ka mauka de, toh Asim tumse bas ek sachchi aur aaram se hui baat chahega. Woh samajhna chahega ki kya badla, kya seekha, aur kya ab bhi kehna baaki hai.\n\nAur agar tum wapas baat na karna chaho, toh bhi tumhara faisla uske liye qabil-e-ehteram rahega.","“Darwaza yaadon ka khula rahega,\npar kadam tumhare honge, faisla tumhara.”"],
+["Meri Galtiyan, Mera Pyaar","Asim yeh bhi maanta hai ki har kahani mein sirf ek hi insaan sahi nahi hota. Ho sakta hai usse bhi kabhi galti hui ho, koi baat samajhne mein der hui ho, ya woh tumhari zaroorat ko theek se na samajh paaya ho.\n\nAgar uski kisi baat se tumhe dukh pahuncha, toh woh dil se maafi maangta hai. Maafi ka matlab jawab ya wapsi maangna nahi — bas apni taraf se sach bolna hai.","“Galti meri ho toh maaf kar dena,\npar apni khushi se kabhi samjhauta mat karna.”"],
+["Ek Aakhri Khwahish","Meri ek chhoti si khwahish hai: kabhi is kitaab ko padhte hue tumhare chehre par halki si muskurahat aa jaaye. Tumhe yaad aaye ki kisi waqt humne kuch achhe pal saath jeeye the.\n\nYeh kitaab tumse koi wada nahi maangti, koi faisla nahi maangti. Bas chahti hai ki mere dil ki baat tum tak izzat aur narmi se pahunch jaaye.","“Na koi shart, na koi sawaal,\nbas tum muskura do — itna sa khayal.”"],
+["Tum Khush Raho","Dear, zindagi bahut badi hai. Tumhare saamne naye raaste, naye sapne aur bahut si khushiyan hon. Main dil se chahta hoon ki tumhe woh sab mile jo tumhare liye behtar ho.\n\nKabhi hamari kahani yaad aaye, toh use sirf dard ki tarah mat dekhna. Usmein kuch hansi thi, kuch apnapan tha, aur kuch aise pal the jo kabhi sach mein khoobsurat the.","“Tum jahan raho, roshni tumhare saath rahe,\nkhushi tumhare ghar ka pata poochhti rahe.”"],
+["Sirf Tumhare Naam — Asim","Dear,\n\nYeh kitaab maine tumhe rokne ke liye nahi, apne dil ki baat kehne ke liye likhi hai. Tum meri zindagi ka ek khoobsurat hissa rahi ho. Main tumhe bhoola nahi, lekin ab tumhari khushi aur tumhari marzi ka ehteram karna bhi jaanta hoon.\n\nAgar kabhi tum khud chaaho, toh ek baar baat kar lena. Aur agar nahi, toh main tumhare faisle ko bina shikayat qabool karunga.\n\nApna khayal rakhna, Dear.\n\n— Asim","“Mohabbat ka matlab sirf paana nahi hota,\nkabhi kisi ki khushi mein khush rehna bhi hota hai.”"]
+];
+const themes=[
+["#24152f","#6a315b"],["#3b1f36","#a64f72"],["#24364b","#597c9b"],["#512a3a","#b66a7b"],["#26364a","#6c789a"],
+["#3a263d","#8a557d"],["#321c2b","#9a3f5a"],["#202c45","#5d7099"],["#4a2b3e","#a76c86"],["#263b37","#638a7d"],
+["#38283f","#85628c"],["#432638","#a65e75"],["#403047","#a07a9b"],["#29354b","#7185a6"],["#512b39","#b76d83"],
+["#35263a","#8b668b"],["#49303c","#a97884"],["#253b4a","#6b8996"],["#3b2a3e","#a16b8a"],["#24172d","#8c4768"]
+];
+const book=document.getElementById('book');
+let current=0;
+function makeFace(data,idx,cover=false){
+ const [title,body,poem]=data;
+ const face=document.createElement('div'); face.className='face front'+(cover?' cover':'');
+ face.innerHTML=cover
+ ? `<div class="heart">♥</div><h2>DEAR</h2><p>EK ADHOORI MOHABBAT</p><p style="margin-top:24px">A love story by Asim</p><div class="poem">“Kuch ehsaas kabhi khatam nahi hote…”</div><p style="margin-top:32px">FOR DEAR</p>`
+ : `<h2>${title}</h2><p>${body.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')}</p><div class="poem">${poem.replaceAll('\n','<br>')}</div>`;
+ const num=document.createElement('div');num.className='number';num.textContent=cover?'ASIM  •  DEAR':'ASIM  •  DEAR     '+String(idx+1).padStart(2,'0')+' / 20';face.appendChild(num);
+ return face;
+}
+pages.forEach((data,i)=>{
+ const el=document.createElement('div');el.className='page';el.style.zIndex=pages.length-i;
+ el.style.setProperty('--a',themes[i][0]);el.style.setProperty('--b',themes[i][1]);
+ el.appendChild(makeFace(data,i,i===0));
+ const back=document.createElement('div');back.className='face back';
+ back.innerHTML='<h2>Ek pal, ek yaad…</h2><div class="poem">“Kuch kahaniyan dil mein reh jaati hain.”</div><div class="number">DEAR ♥</div>';
+ el.appendChild(back);el.addEventListener('click',()=>turn(i+1<=current? -1:1));
+ book.appendChild(el);
+});
+const sheets=[...document.querySelectorAll('.page')];
+function update(){
+ document.getElementById('counter').textContent=(current===0?'Cover':`Page ${current}`)+' • '+(current+1)+' / 20';
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').disabled=current===19;
+ sheets.forEach((p,i)=>{p.classList.toggle('flipped',i<current);p.style.zIndex=i<current?i+1:pages.length-i;});
+}
+function turn(dir){current=Math.max(0,Math.min(19,current+dir));update();}
+document.getElementById('prev').addEventListener('click',()=>turn(-1));
+document.getElementById('next').addEventListener('click',()=>turn(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
+update();
+</script>
+</body>
+</html>
